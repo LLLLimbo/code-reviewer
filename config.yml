@@ -1,0 +1,10 @@
+provider:
+#  cli: qodercli
+  cli: claude
+#  cli: codex
+  timeout: 10
+git:
+  - url: http://gitlab.local:32303
+    access_token: glpat-nkPJx_cPAVC5qgGQ0nK9QG86MQp1OjEH.01.0w0llkc0y
+server:
+  port: 27101

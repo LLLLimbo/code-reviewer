@@ -1,0 +1,48 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reviewer-config
+  labels:
+    app: code-reviewer
+# These keys will be copied by an initContainer to the exact paths required:
+#  - /work/config.yml
+#  - /work/prompts.md
+#  - /home/node/.claude/settings.json
+#  - /home/node/.codex/auth.json
+#  - /home/node/.codex/config.toml
+# If you need to change content, edit below and re-apply.
+data:
+  config.yml: |
+    provider:
+      # cli: qodercli
+      cli: claude
+      # cli: codex
+      timeout: 10
+    git:
+      - url: http://gitlab.local:32303
+        access_token: "REPLACE_ME"
+    server:
+      port: 27101
+
+  .claude_settings.json: |
+    {
+      "env": {
+        "ANTHROPIC_API_KEY": "REPLACE_WITH_SECURE_SOURCE",
+        "ANTHROPIC_BASE_URL": "",
+        "API_TIMEOUT_MS": "3000000",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": 1
+      }
+    }
+
+  .codex_auth.json: |
+    {
+      "apiKey": "REPLACE_WITH_SECURE_SOURCE",
+      "baseUrl": ""
+    }
+
+  .codex_config.toml: |
+    # Example TOML configuration for Codex
+    # Replace with actual settings as needed
+    [runtime]
+    timeout_ms = 300000

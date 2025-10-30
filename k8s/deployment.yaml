@@ -1,0 +1,93 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-reviewer
+  labels:
+    app: code-reviewer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code-reviewer
+  template:
+    metadata:
+      labels:
+        app: code-reviewer
+    spec:
+      # Optionally set a specific serviceAccountName if needed
+      # serviceAccountName: default
+
+      # 1) Mount config map at /config (read-only)
+      # 2) Use an emptyDir volume for /work so init can prepare files/dirs
+      volumes:
+        - name: app-config
+          configMap:
+            name: reviewer-config
+        - name: workdir
+          emptyDir: {}
+        - name: home
+          emptyDir: {}
+
+      initContainers:
+        - name: init-config
+          image: docker.1ms.run/node:25.0.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /home/node/.claude /home/node/.codex /work/outputs
+              cp -f /config/config.yml /work/config.yml
+              cp -f /config/.claude_settings.json /home/node/.claude/settings.json
+              cp -f /config/.codex_auth.json /home/node/.codex/auth.json
+              cp -f /config/.codex_config.toml /home/node/.codex/config.toml
+              chown -R node:node /work /home/node/.claude /home/node/.codex
+          volumeMounts:
+            - name: app-config
+              mountPath: /config
+              readOnly: true
+            - name: workdir
+              mountPath: /work
+            - name: home
+              mountPath: /home/node
+
+      containers:
+        - name: app
+          # Replace with your published image reference
+          image: code-reviewer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 27101
+          env:
+            # Optionally supply sensitive API keys via Secrets instead of ConfigMap
+            # Here we pass through as env to the process if it reads them
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: anthropic-secret
+                  key: apiKey
+            - name: ANTHROPIC_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: anthropic-secret
+                  key: baseUrl
+          volumeMounts:
+            - name: workdir
+              mountPath: /work
+            - name: home
+              mountPath: /home/node
+          # Health checks
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20

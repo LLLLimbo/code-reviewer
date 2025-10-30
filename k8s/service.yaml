@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: code-reviewer
+  labels:
+    app: code-reviewer
+spec:
+  type: ClusterIP
+  selector:
+    app: code-reviewer
+  ports:
+    - name: http
+      port: 27101
+      targetPort: http

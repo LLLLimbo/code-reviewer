@@ -1,0 +1,17 @@
+model_provider = "openai"
+model = "gpt-5"
+model_reasoning_effort = "medium"
+disable_response_storage = true
+preferred_auth_method = "apikey"
+windows_wsl_setup_acknowledged = true
+sandbox_mode = "workspace-write"
+
+[model_providers.openai]
+name = "openai"
+base_url = "<your-model-provider-url>"
+wire_api = "responses"
+
+experimental_use_rmcp_client = true
+
+[projects."/work"]
+trust_level = "trusted"
